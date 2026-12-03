@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.toColorLong
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.drawingcanvas.ui.theme.DrawingCanvasTheme
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,7 +85,12 @@ fun Greeting(name: String, modifier: Modifier = Modifier,
                     modifier = Modifier
                         .size(24.dp)
                         .background(color, CircleShape)
-                        .clickable { onSelect(color)}
+                        .combinedClickable(
+                            onClick = { onSelect(color) },
+                            onLongClick = {
+
+                            }
+                        )
                 )
                 Spacer(modifier = Modifier.weight(1f))
             }
@@ -97,7 +104,13 @@ fun Greeting(name: String, modifier: Modifier = Modifier,
     }
 }
 
-@Preview(showBackground = true)
+@Composable
+fun ColorOptions(){
+
+}
+
+
+@Preview
 @Composable
 fun GreetingPreview() {
     DrawingCanvasTheme {
