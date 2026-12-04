@@ -10,13 +10,15 @@ import kotlinx.coroutines.flow.update
 data class DrawingState(
     val selectedColor: Color = Color.Black,
     val currentPath: PathData? = null,
-    val paths: List<PathData> =emptyList()
+    val paths: List<PathData> =emptyList(),
+    val selectedThickness: Float = 10f
 )
 
 data class PathData(
     val id: String,
     val color: Color,
-    val path: List<Offset> //offset as in coordinate from top left
+    val path: List<Offset>, //offset as in coordinate from top left
+    val thickness: Float
 )
 
 //sealed interface are the user actions
@@ -26,6 +28,7 @@ sealed interface DrawingAction {
     data object OnPathEnd: DrawingAction
     data class OnSelectColor(val color: Color): DrawingAction
     data object OnClearCanvasClick: DrawingAction
+    data class OnSelectThickness(val thickness: Float): DrawingAction
 }
 
 //colors
@@ -48,6 +51,7 @@ class CanvasViewModel: ViewModel() {
             DrawingAction.OnNewPathStart -> onNewPathStart()
             DrawingAction.OnPathEnd -> onPathEnd()
             is DrawingAction.OnSelectColor -> onSelectColor(action.color)
+            is DrawingAction.OnSelectThickness -> onSelectThickness(action.thickness)
         }
     }
 
@@ -56,6 +60,14 @@ class CanvasViewModel: ViewModel() {
             //it is the passed current state of DrawingState
             //uses copy because the DrawingState cannot change. Makes new one with changes
             selectedColor = color
+        ) }
+    }
+
+    private fun onSelectThickness(thickness: Float) {
+        _state.update { it.copy(
+            //it is the passed current state of DrawingState
+            //uses copy because the DrawingState cannot change. Makes new one with changes
+            selectedThickness = thickness
         ) }
     }
 
@@ -73,7 +85,8 @@ class CanvasViewModel: ViewModel() {
                 currentPath = PathData(
                     id = System.currentTimeMillis().toString(),
                     color = it.selectedColor,
-                    path = emptyList()
+                    path = emptyList(),
+                    thickness = it.selectedThickness
                 )
             )
         }
