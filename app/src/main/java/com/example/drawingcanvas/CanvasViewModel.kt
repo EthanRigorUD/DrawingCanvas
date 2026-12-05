@@ -11,7 +11,13 @@ data class DrawingState(
     val selectedColor: Color = Color.Black,
     val currentPath: PathData? = null,
     val paths: List<PathData> =emptyList(),
-    val selectedThickness: Float = 10f
+    val selectedThickness: Float = 10f,
+    val colorPalette: List<Color> = listOf(
+        Color.Red,
+        Color.Blue,
+        Color.Green,
+        Color.Yellow,
+    )
 )
 
 data class PathData(
@@ -29,16 +35,8 @@ sealed interface DrawingAction {
     data class OnSelectColor(val color: Color): DrawingAction
     data object OnClearCanvasClick: DrawingAction
     data class OnSelectThickness(val thickness: Float): DrawingAction
+    data class OnEditColorPalette(val index: Int, val color: Color) : DrawingAction
 }
-
-//colors
-val colors = listOf(
-    Color.Red,
-    Color.Blue,
-    Color.Green,
-    Color.Yellow,
-)
-
 
 class CanvasViewModel: ViewModel() {
     private  val _state = MutableStateFlow(DrawingState())
@@ -52,8 +50,20 @@ class CanvasViewModel: ViewModel() {
             DrawingAction.OnPathEnd -> onPathEnd()
             is DrawingAction.OnSelectColor -> onSelectColor(action.color)
             is DrawingAction.OnSelectThickness -> onSelectThickness(action.thickness)
+            is DrawingAction.OnEditColorPalette -> onEditColorPalette(action.index, action.color)
         }
     }
+
+    private fun onEditColorPalette(index: Int, color: Color) {
+        _state.update {
+            val old = it.colorPalette[index]
+            it.copy(
+                colorPalette = it.colorPalette.toMutableList().apply { set(index, color) },
+                selectedColor = if (it.selectedColor == old) color else it.selectedColor
+            )
+        }
+    }
+
 
     private fun onSelectColor(color: Color) {
         _state.update { it.copy(
