@@ -149,9 +149,9 @@ fun ToolBar(name: String, modifier: Modifier = Modifier,
                 valueRange = 1f..150f,
                 steps = 0
             )
-            Text("Thickness: $thickness")
+            Text(text = "Thickness: $thickness", color = Color.White)
             Button(
-                onClick = {onSelectClear}
+                onClick = {onSelectClear()}
             ){
                 Text("restart")
             }
